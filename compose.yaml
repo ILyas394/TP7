@@ -4,7 +4,7 @@
 services:
   api:
     build: .
-    image: maintai:0.5.1
+    image: maintai:0.5.2
     env_file: .env                     # MAINTAI_API_KEY, comme au TP2
     ports:
       - "8000:8000"                    # PC:conteneur
@@ -14,7 +14,7 @@ services:
       - ./logs:/app/logs               # le journal des prédictions, écrit par l'API (TP7)
 
   ui:
-    image: maintai:0.5.1               # la même image, une autre commande
+    image: maintai:0.5.2               # la même image, une autre commande
     command: ["python", "-m", "streamlit", "run", "ui/app.py",
               "--server.address=0.0.0.0", "--server.port=8501", "--server.headless=true"]
     environment:
