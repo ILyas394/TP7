@@ -47,11 +47,18 @@ jobs:
     steps:
       - uses: actions/checkout@v5
       - run: docker build -t maintai:ci .
+      - name: Émulateur ARM (tags v* seulement)   # pour construire aussi l'image des PC ARM (Mac Apple Silicon)
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: docker/setup-qemu-action@v3
       - name: Publier l'image (tags v* seulement)
         if: startsWith(github.ref, 'refs/tags/v')
         run: |
           IMAGE=ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/maintai:${GITHUB_REF_NAME}
           echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
-          docker tag maintai:ci "$IMAGE"
-          docker push "$IMAGE"
+          docker tag maintai:ci "$IMAGE-amd64"
+          docker push "$IMAGE-amd64"
+          docker build --platform linux/arm64 -t "$IMAGE-arm64" .
+          docker push "$IMAGE-arm64"
+          # un seul nom pour les deux architectures : chaque PC télécharge la sienne
+          docker buildx imagetools create -t "$IMAGE" "$IMAGE-amd64" "$IMAGE-arm64"
           echo "Image publiée : $IMAGE"

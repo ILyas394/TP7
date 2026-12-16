@@ -1,5 +1,5 @@
 # Image de MaintAI : le code et ses bibliothèques, sans les données ni le modèle.
-# Construire : docker build -t maintai:0.5.0 .
+# Construire : docker build -t maintai:0.5.1 .
 
 # 1. Une image de départ : Linux + Python 3.11, la même version que sur nos PC
 FROM python:3.11-slim
