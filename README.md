@@ -108,7 +108,7 @@ L'image ne contient ni le modèle, ni les données, ni la clé : ils arrivent au
 
 Le fichier `.github/workflows/ci.yml` est à la **racine du dépôt** (GitHub ne le lit pas ailleurs).
 À chaque push et pull request, GitHub Actions lance : `ruff check`, l'entraînement, `pytest`, `docker build`.
-Un tag `v*` publie en plus l'image sur `ghcr.io/<compte>/maintai:<tag>`.
+Un tag `v*` publie en plus l'image sur `ghcr.io/<compte>/maintai:<tag>`, pour `linux/amd64` et `linux/arm64`.
 
 ```bash
 git tag v0.5.0 && git push origin v0.5.0       # publie ghcr.io/<compte>/maintai:v0.5.0
