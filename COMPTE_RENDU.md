@@ -1,6 +1,6 @@
 # Compte rendu · TP7 : intégration continue, surveillance et déploiement
 
-**Groupe :** …  ·  **Membres :** …  ·  **Date :** 16 décembre 2026
+**Groupe :** Ilyass Edhoum  ·  **Membres :** Ilyass Edhoum  ·  **Date :** 16 décembre 2026
 
 > Remplissez chaque partie dans ce fichier, puis rendez-le avec la pull request du TP7.
 > Collez les sorties du terminal entre les lignes ``` (trois accents graves).
