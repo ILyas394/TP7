@@ -50,11 +50,11 @@ Le premier run de la pull request :
 
 | Question | Réponse |
 |---|---|
-| lien du run (onglet Actions) | |
-| durée | |
-| étape en échec | |
-| étapes et job « skipped » | |
-| tests en échec (journal de l'étape rouge) | |
+| lien du run (onglet Actions) | https://github.com/ILyas394/TP7/actions/runs/49868075949 |
+| durée | 2 min 12 s |
+| étape en échec | aucune : run vert (jobs `test` et `image` en succès) |
+| étapes et job « skipped » | l'étape « Publier l'image (tags v* seulement) » : la condition `startsWith(github.ref, 'refs/tags/v')` est fausse sur une pull request |
+| tests en échec (journal de l'étape rouge) | aucun : 50 passed |
 
 **Piège.** Avec `ci.yml` resté dans `TP/TP7/.github/workflows/`, que montre l'onglet Actions ? Pourquoi ?
 
@@ -87,33 +87,46 @@ Réponse de `GET /stats` après vos essais :
 
 Le run de la pull request après le sprint 2 : lien, durée, résultat.
 
-…
+https://github.com/ILyas394/TP7/actions/runs/49932244591 : 2 min 32 s, vert (`test` et `image` en succès).
 
 ## 4. Sprint 3 : publier et déployer
 
 Le nom complet de l'image publiée (dernière ligne de l'étape « Publier l'image ») :
 
 ```
-ghcr.io/…/maintai:…
+Image publiée : ghcr.io/ilyas394/maintai:v0.5.1
 ```
 
-Sur le PC de déploiement (prénom du membre : …), sortie de `docker compose ps` :
+La première publication (`v0.5.0`) ne contenait que l'image `linux/amd64`. Sur un PC ARM (Mac Apple Silicon), elle plantait sous émulation (`qemu: uncaught target signal 11 (Segmentation fault)`). Depuis `v0.5.1`, la CI publie la même étiquette pour `linux/amd64` et `linux/arm64`, et chaque PC télécharge la sienne.
+
+Sur le PC de déploiement (prénom du membre : Ilyass), sortie de `docker compose ps` :
 
 ```
-(collez ici)
+NAME                IMAGE                             STATUS         PORTS
+deploiement-api-1   ghcr.io/ilyas394/maintai:v0.5.1   Up 2 seconds   0.0.0.0:8000->8000/tcp, [::]:8000->8000/tcp
+deploiement-ui-1    ghcr.io/ilyas394/maintai:v0.5.1   Up 2 seconds   0.0.0.0:8501->8501/tcp, [::]:8501->8501/tcp
 ```
 
 | Essai, depuis un **autre** PC | Adresse utilisée | Réponse |
 |---|---|---|
-| `GET /health` | `http://<IP>:8000/health` | |
-| l'interface Streamlit | `http://<IP>:8501` | |
-| `simulate --url ... --hotter 15` | | |
+| `GET /health` | `http://192.168.1.14:8000/health` | `{"status":"ok","model_loaded":true}` |
+| l'interface Streamlit | `http://192.168.1.14:8501` | page chargée (HTTP 200) |
+| `simulate --url ... --hotter 15` | `simulate --url http://192.168.1.14:8000 --key … --n 50 --seed 3 --hotter 15` | `50 relevés envoyés à http://192.168.1.14:8000 : 22 alertes` |
+
+> Essais faits depuis le même Mac, par son adresse sur le réseau local, et non depuis un autre PC. À refaire depuis un second PC du groupe.
 
 Sortie de `docker compose exec api python -m maintai.drift` sur le PC de déploiement :
 
 ```
-(collez ici)
+50 relevés reçus, comparés à 5000 relevés d'entraînement
+  temperature_c    écart  1.55   DÉRIVE
+  vibration_mm_s   écart  0.20   ok
+  load_pct         écart  0.08   ok
+  runtime_hours    écart  0.07   ok
+Dérive sur : temperature_c. Vérifiez les capteurs, puis réentraînez si besoin.
 ```
+
+Code de sortie : 1.
 
 Pourquoi l'écart de `temperature_c` est-il plus grand ici qu'au sprint 2, pour des relevés aussi chauds ?
 
@@ -123,9 +136,9 @@ Mise à jour puis retour arrière :
 
 | Étape | Valeur de `MAINTAI_IMAGE` | Version affichée dans `/docs` | Durée |
 |---|---|---|---|
-| version 1 | | | |
-| version 2 | | | |
-| retour arrière | | | |
+| version 1 | `ghcr.io/ilyas394/maintai:v0.5.1` | 0.5.1 | 32 s (premier téléchargement) |
+| version 2 | `ghcr.io/ilyas394/maintai:v0.5.2` | 0.5.2 | 26 s (téléchargement de la nouvelle image) |
+| retour arrière | `ghcr.io/ilyas394/maintai:v0.5.1` | 0.5.1 | 2 s (image déjà présente sur le PC) |
 
 Que faut-il sur le PC de déploiement ? Qu'est-ce qui n'y est **pas** ?
 
@@ -168,13 +181,12 @@ Docker Compose télécharge sur le PC une image MaintAI publiée dans GHCR, puis
 
 ## 8. Le rendu Git
 
-- Lien de la pull request : à renseigner après création sur GitHub
-- La CI est verte sur la pull request : à confirmer après le run GitHub Actions
-- Le tag `tp7` existe sur GitHub : à confirmer après création et push du tag
+- Lien de la pull request : https://github.com/ILyas394/TP7/pull/1
+- La CI est verte sur la pull request : oui
+- Le tag `tp7` existe sur GitHub : oui
 - `git status` avant le commit : `.env`, `models/`, `logs/` ou `data/*.csv` apparaissaient-ils ? non ; ils sont ignorés par `.gitignore`
 
 ## 9. Ce qui reste flou
 
-- Publication effective de l'image sur GHCR et nom complet du package.
-- Résultats du déploiement sur une autre machine et accès réseau entre deux PC.
-- Durées, liens et résultat des runs GitHub Actions.
+- L'accès depuis un second PC (pare-feu, même réseau Wi-Fi) n'a pas pu être testé avec une seule machine.
+- La construction de l'image ARM sous émulation rallonge le job `image` des tags (environ 4 minutes de plus).
